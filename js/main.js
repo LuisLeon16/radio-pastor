@@ -8,7 +8,7 @@
   // Activa los estilos de animación solo si hay JavaScript
   document.documentElement.classList.add('js');
 
-  /* ---------- 1. REPRODUCTOR ---------- */
+  /* ---------- 1. REPRODUCTOR COMPATIBLE CON SAFARI / iOS ---------- */
   var audio = document.getElementById('audio');
   var btnPlay = document.getElementById('btnPlay');
   var btnMute = document.getElementById('btnMute');
@@ -18,224 +18,189 @@
   var eq = document.getElementById('eq');
   var badge = document.getElementById('liveBadge');
   var status = document.getElementById('status');
-  var icono = btnPlay.querySelector('i');
-  var hint = document.getElementById('hintSonido');
+  var icono = btnPlay ? btnPlay.querySelector('i') : null;
 
-  var silenciadoAuto = false; // true si el navegador solo permitió arrancar sin sonido
-  var usuarioDetuvo = false; // true si la persona pausó: no se vuelve a iniciar sola
+  if (audio && btnPlay && status) {
+    var ua = navigator.userAgent || '';
+    var platform = navigator.platform || '';
+    var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+      (platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var isMac = /Macintosh|Mac OS X/i.test(ua) || /^Mac/i.test(platform);
+    var isSafari = /Safari/i.test(ua) &&
+      !/Chrome|CriOS|FxiOS|EdgiOS|OPR|DuckDuckGo/i.test(ua);
+    var isApple = isIOS || isMac || isSafari;
+    var isAndroid = /Android/i.test(ua);
+    var userPaused = false;
+    var retryTimer = null;
+    var retryCount = 0;
+    var maxRetries = 2;
 
-  function setEstado(texto, sonando) {
-    status.textContent = texto;
-    eq.classList.toggle('on', sonando);
-    badge.classList.toggle('on', sonando);
-    btnPlay.classList.toggle('is-playing', sonando);
-    document.body.classList.toggle('is-live', sonando); // activa señal, dial y animaciones "al aire"
-    btnPlay.setAttribute('aria-pressed', sonando ? 'true' : 'false');
-    btnPlay.setAttribute(
-      'aria-label',
-      sonando ? 'Pausar radio' : 'Reproducir radio en vivo',
-    );
-    icono.className = 'bi ' + (sonando ? 'bi-pause-fill' : 'bi-play-fill');
-  }
-  function mostrarHint(si) {
-    hint.hidden = !si;
-  }
-
-  // iOS no permite cambiar audio.volume (es de solo lectura): se detecta y se oculta el control
-  function volumenSoportado() {
-    var anterior = audio.volume;
-    audio.volume = 0.5;
-    var ok = audio.volume === 0.5;
-    audio.volume = anterior;
-    return ok;
-  }
-  if (!volumenSoportado()) {
-    volWrap.hidden = true;
-    iosNote.hidden = false;
-  } else {
-    audio.volume = vol.value / 100;
-  }
-
-  function actualizarIconoVolumen() {
-    var mudo = audio.muted || audio.volume === 0;
-    btnMute.querySelector('i').className =
-      'bi ' + (mudo ? 'bi-volume-mute-fill' : 'bi-volume-up-fill');
-    btnMute.setAttribute('aria-label', mudo ? 'Activar sonido' : 'Silenciar');
-  }
-
-  function asignarStream() {
-    // El stream se asigna al reproducir para no consumir datos antes de tiempo
-    if (!audio.getAttribute('src')) {
-      audio.src = audio.dataset.stream;
+    function setEstado(message, playing) {
+      status.textContent = message;
+      if (eq) eq.classList.toggle('on', !!playing);
+      if (badge) badge.classList.toggle('on', !!playing);
+      btnPlay.classList.toggle('is-playing', !!playing);
+      document.body.classList.toggle('is-live', !!playing);
+      btnPlay.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      btnPlay.setAttribute('aria-label', playing ? 'Pausar radio' : 'Reproducir radio en vivo');
+      if (icono) icono.className = 'bi ' + (playing ? 'bi-pause-fill' : 'bi-play-fill');
     }
-  }
 
-  // Inicio por clic o toque de la persona (siempre permitido por los navegadores)
-  function iniciar() {
-    usuarioDetuvo = false;
-    asignarStream();
-    setEstado('Conectando…', false);
-    var promesa = audio.play();
-    if (promesa && promesa.catch) {
-      promesa.catch(function () {
-        setEstado(
-          'No se pudo reproducir. Revisa tu conexión e inténtalo de nuevo.',
-          false,
-        );
-      });
+    function setSource() {
+      if (!audio.getAttribute('src')) {
+        audio.src = audio.dataset.stream || 'stream.php?station=main';
+      }
     }
-  }
 
-  // Al pausar un directo se libera el stream; al volver a dar play se reconecta en vivo
-  function detener() {
-    usuarioDetuvo = true;
-    silenciadoAuto = false;
-    audio.muted = false;
-    audio.pause();
-    audio.removeAttribute('src');
-    audio.load();
-    mostrarHint(false);
-    actualizarIconoVolumen();
-    setEstado('Pausado. Toca play para volver al directo', false);
-  }
+    function playFromUserGesture() {
+      userPaused = false;
+      window.clearTimeout(retryTimer);
+      setSource();
+      setEstado('Conectando con la emisora…', false);
 
-  // Activa el sonido cuando la radio arrancó en silencio
-  function desilenciar() {
-    silenciadoAuto = false;
-    audio.muted = false;
-    mostrarHint(false);
-    actualizarIconoVolumen();
-    setEstado('Transmitiendo en vivo', true);
-  }
-
-  /* --- Autoplay al entrar, sin preguntar nada ---
-     Los navegadores (Chrome, Safari, Firefox) NO permiten sonido automático antes de la
-     primera interacción. Por eso: 1) se intenta con sonido; 2) si lo bloquean, la radio
-     arranca igual en silencio (ecualizador y "EN VIVO" activos); 3) el primer toque o clic
-     en cualquier parte activa el sonido, sin ventanas ni preguntas. */
-  function autoIniciar() {
-    asignarStream();
-    setEstado('Sintonizando…', false);
-    var p = audio.play();
-    if (!p || !p.catch) {
-      return;
-    }
-    p.catch(function (err) {
-      if (!err || err.name !== 'NotAllowedError') {
-        return;
-      } // otros errores los informa el evento "error"
-      audio.muted = true;
-      silenciadoAuto = true;
-      var q = audio.play();
-      if (q && q.catch) {
-        q.catch(function () {
-          // Ni en silencio se permite (típico de iPhone): inicia con el primer toque
-          audio.muted = false;
-          silenciadoAuto = false;
-          audio.removeAttribute('src');
-          audio.load();
-          setEstado('Toca la pantalla para escuchar en vivo', false);
-          mostrarHint(true);
+      // Se invoca directamente desde el clic/toque para conservar la activación del usuario en iOS.
+      var promise = audio.play();
+      if (promise && typeof promise.then === 'function') {
+        promise.then(function () {
+          retryCount = 0;
+        }).catch(function (error) {
+          setEstado(
+            error && error.name === 'NotAllowedError'
+              ? 'Safari requiere que pulses reproducir para escuchar la radio.'
+              : 'No se pudo iniciar la señal. Comprueba tu conexión e inténtalo otra vez.',
+            false
+          );
         });
       }
-    });
-  }
+    }
 
-  var eventosGesto = ['click', 'keydown'];
-  function quitarGestos() {
-    eventosGesto.forEach(function (n) {
-      document.removeEventListener(n, alPrimerGesto, true);
-    });
-  }
-  function alPrimerGesto(ev) {
-    if (usuarioDetuvo) {
-      quitarGestos();
-      return;
-    }
-    // Si toca el propio reproductor, sus botones se encargan
-    if (ev.target && ev.target.closest && ev.target.closest('.player')) {
-      quitarGestos();
-      mostrarHint(false);
-      return;
-    }
-    if (silenciadoAuto) {
-      desilenciar();
-    } else if (audio.paused) {
-      iniciar();
-    }
-    mostrarHint(false);
-    quitarGestos();
-  }
-  eventosGesto.forEach(function (n) {
-    document.addEventListener(n, alPrimerGesto, true);
-  });
-  autoIniciar();
-
-  btnPlay.addEventListener('click', function () {
-    if (silenciadoAuto) {
-      desilenciar();
-      return;
-    }
-    if (audio.paused) {
-      iniciar();
-    } else {
-      detener();
-    }
-  });
-
-  audio.addEventListener('playing', function () {
-    if (silenciadoAuto) {
-      setEstado('En vivo. Toca la pantalla para activar el sonido', true);
-      mostrarHint(true);
-    } else {
-      setEstado('Transmitiendo en vivo', true);
-    }
-  });
-  audio.addEventListener('waiting', function () {
-    status.textContent = 'Cargando…';
-  });
-  audio.addEventListener('error', function () {
-    if (audio.getAttribute('src')) {
-      setEstado(
-        'Error con la señal. Inténtalo de nuevo en unos segundos.',
-        false,
-      );
+    function stopPlayback() {
+      userPaused = true;
+      window.clearTimeout(retryTimer);
+      audio.pause();
       audio.removeAttribute('src');
+      audio.load();
+      setEstado('Radio pausada. Pulsa reproducir para volver al directo.', false);
     }
-  });
 
-  vol.addEventListener('input', function () {
-    audio.volume = vol.value / 100;
-    if (silenciadoAuto && audio.volume > 0) {
-      desilenciar();
+    function retryNonApple() {
+      if (isApple || userPaused || retryCount >= maxRetries) return;
+      window.clearTimeout(retryTimer);
+      retryTimer = window.setTimeout(function () {
+        if (userPaused || isApple) return;
+        retryCount += 1;
+        audio.removeAttribute('src');
+        audio.load();
+        setSource();
+        var p = audio.play();
+        if (p && p.catch) {
+          p.catch(function () {
+            setEstado('La señal no está disponible. Pulsa reproducir para reintentar.', false);
+          });
+        }
+      }, 2500);
     }
-    audio.muted = audio.volume === 0;
-    actualizarIconoVolumen();
-  });
-  btnMute.addEventListener('click', function () {
-    if (silenciadoAuto) {
-      desilenciar();
-      return;
-    }
-    audio.muted = !audio.muted;
-    actualizarIconoVolumen();
-  });
 
-  // Controles en la pantalla de bloqueo (donde esté disponible)
-  if ('mediaSession' in navigator) {
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: 'En vivo',
-      artist: 'Radio Pastor 97.3 FM',
-      artwork: [
-        {
+    // En iPhone/iPad/Mac Safari no se intenta autoplay. Android sí lo intenta.
+    if (isAndroid) {
+      setSource();
+      setEstado('Conectando con la radio…', false);
+      var autoPlayPromise = audio.play();
+      if (autoPlayPromise && autoPlayPromise.catch) {
+        autoPlayPromise.catch(function () {
+          setEstado('Pulsa reproducir para escuchar la radio.', false);
+        });
+      }
+    } else if (isApple) {
+      setEstado('Listo para reproducir. Pulsa el botón para escuchar en vivo.', false);
+    } else {
+      setEstado('Pulsa reproducir para escuchar en vivo.', false);
+    }
+
+    btnPlay.addEventListener('click', function () {
+      if (audio.paused) playFromUserGesture();
+      else stopPlayback();
+    });
+
+    audio.addEventListener('playing', function () {
+      retryCount = 0;
+      setEstado('Transmitiendo en vivo', true);
+    });
+
+    audio.addEventListener('play', function () {
+      if (status.textContent.indexOf('Conectando') === -1) {
+        setEstado('Conectando con la emisora…', false);
+      }
+    });
+
+    audio.addEventListener('pause', function () {
+      if (userPaused) setEstado('Radio pausada.', false);
+    });
+
+    audio.addEventListener('stalled', function () {
+      setEstado(
+        isApple
+          ? 'La señal se está demorando. Si no vuelve, pulsa reproducir.'
+          : 'Señal interrumpida. Intentando recuperar la conexión…',
+        false
+      );
+      retryNonApple();
+    });
+
+    audio.addEventListener('error', function () {
+      window.clearTimeout(retryTimer);
+      setEstado('No se pudo cargar la señal. Comprueba la conexión y vuelve a intentarlo.', false);
+      retryNonApple();
+    });
+
+    audio.addEventListener('waiting', function () {
+      if (!userPaused) status.textContent = 'Cargando señal…';
+    });
+
+    // iOS administra el volumen del elemento multimedia desde el sistema.
+    if (volWrap && vol && iosNote) {
+      var volumeSupported = !isIOS;
+      if (!volumeSupported) {
+        volWrap.hidden = true;
+        iosNote.hidden = false;
+      } else {
+        audio.volume = Number(vol.value) / 100;
+      }
+      vol.addEventListener('input', function () {
+        audio.volume = Number(vol.value) / 100;
+        audio.muted = audio.volume === 0;
+      });
+    }
+
+    if (btnMute) {
+      btnMute.addEventListener('click', function () {
+        audio.muted = !audio.muted;
+        var muteIcon = btnMute.querySelector('i');
+        if (muteIcon) {
+          muteIcon.className = 'bi ' +
+            (audio.muted ? 'bi-volume-mute-fill' : 'bi-volume-up-fill');
+        }
+        btnMute.setAttribute('aria-label', audio.muted ? 'Activar sonido' : 'Silenciar');
+      });
+    }
+
+    if ('mediaSession' in navigator && typeof MediaMetadata !== 'undefined') {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: 'En vivo',
+        artist: 'Radio Pastor 102.1 FM',
+        artwork: [{
           src: 'img/apple-touch-icon.png',
           sizes: '180x180',
-          type: 'image/png',
-        },
-      ],
-    });
-    navigator.mediaSession.setActionHandler('play', iniciar);
-    navigator.mediaSession.setActionHandler('pause', detener);
+          type: 'image/png'
+        }]
+      });
+      try {
+        navigator.mediaSession.setActionHandler('play', playFromUserGesture);
+        navigator.mediaSession.setActionHandler('pause', stopPlayback);
+      } catch (e) {
+        // Algunos navegadores no implementan todos los controles de Media Session.
+      }
+    }
   }
 
   /* ---------- 2. ANIMACIÓN AL HACER SCROLL (al bajar y al subir) ---------- */
@@ -278,29 +243,188 @@
     }); // sin IntersectionObserver o con movimiento reducido
   }
 
-  /* ---------- 3. LIGHTBOX DE LA GALERÍA ---------- */
-  var modalEl = document.getElementById('lightbox');
-  var modal = new bootstrap.Modal(modalEl);
-  var lbImg = document.getElementById('lbImg');
-  var lbCap = document.getElementById('lbCap');
-  var ultimoBoton = null;
+  /* ---------- 3. ÁLBUMES DE LA GALERÍA (visor tipo slider) ---------- */
+  // Cada álbum guarda sus fotos en una lista (<ul class="album-list">). Al tocar la portada
+  // se abre un visor con flechas, miniaturas, deslizar con el dedo, teclado y presentación.
+  var visor = document.getElementById('visor');
+  var albumes = document.querySelectorAll('.album');
+  var visorOk = visor && typeof visor.showModal === 'function';
 
-  document.querySelectorAll('.g-item').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      ultimoBoton = btn;
-      lbImg.src = btn.dataset.full;
-      lbImg.alt = btn.querySelector('img').alt;
-      lbCap.textContent = btn.dataset.caption;
-      modal.show();
-    });
+  albumes.forEach(function (album) {
+    // Cantidad de fotos siempre al día, según la lista del álbum
+    var total = album.querySelectorAll('.album-list li').length;
+    var num = album.querySelector('.album-num');
+    if (num) { num.textContent = total; }
   });
-  // Devuelve el foco a la miniatura al cerrar (teclado)
-  modalEl.addEventListener('hidden.bs.modal', function () {
-    lbImg.src = '';
-    if (ultimoBoton) {
-      ultimoBoton.focus();
+
+  if (visorOk && albumes.length) {
+    var vTitulo = document.getElementById('visorTitulo');
+    var vSub = document.getElementById('visorSub');
+    var vCount = document.getElementById('visorCount');
+    var vImg = document.getElementById('visorImg');
+    var vCap = document.getElementById('visorCap');
+    var vThumbs = document.getElementById('visorThumbs');
+    var vStage = document.getElementById('visorStage');
+    var vPlay = document.getElementById('visorPlay');
+    var fotos = [];
+    var actual = 0;
+    var pedido = 0;
+    var timer = null;
+    var ultimoBoton = null;
+
+    document.documentElement.classList.add('has-visor'); // oculta las listas y deja solo las portadas
+
+    function leerAlbum(album) {
+      return Array.prototype.map.call(album.querySelectorAll('.album-list a'), function (a) {
+        var im = a.querySelector('img');
+        return {
+          full: a.getAttribute('href'),
+          thumb: im.getAttribute('src'),
+          alt: im.getAttribute('alt') || '',
+          cap: a.getAttribute('data-caption') || ''
+        };
+      });
     }
-  });
+
+    // Muestra la foto i. "dir" (1 o -1) decide desde qué lado entra y hacia cuál sale.
+    function ir(i, dir, primera) {
+      var n = fotos.length;
+      i = ((i % n) + n) % n;
+      dir = dir || 1;
+      actual = i;
+      var id = ++pedido;
+      var f = fotos[i];
+      var salida = null;
+      if (!reducir && !primera && vImg.getAttribute('src')) {
+        salida = vImg.animate(
+          [{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: 'translateX(' + -dir * 40 + 'px)' }],
+          { duration: 170, easing: 'ease-in', fill: 'forwards' }
+        );
+      }
+      var nueva = new Image();
+      nueva.src = f.full;
+      var lista = nueva.decode
+        ? nueva.decode().catch(function () {})
+        : new Promise(function (ok) { nueva.onload = nueva.onerror = ok; });
+      var espera = salida ? salida.finished.catch(function () {}) : Promise.resolve();
+
+      Promise.all([espera, lista]).then(function () {
+        if (id !== pedido) { return; } // se pidió otra foto mientras tanto
+        if (vImg.getAnimations) {
+          vImg.getAnimations().forEach(function (a) { a.cancel(); });
+        }
+        vImg.src = f.full;
+        vImg.alt = f.alt;
+        vCap.textContent = f.cap;
+        if (!reducir) {
+          vImg.animate(
+            [{ opacity: 0, transform: 'translateX(' + dir * 40 + 'px) scale(.98)' }, { opacity: 1, transform: 'none' }],
+            { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' }
+          );
+          vCap.animate(
+            [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+            { duration: 400, delay: 120, easing: 'ease-out', fill: 'backwards' }
+          );
+        }
+        vCount.textContent = (i + 1) + ' / ' + n;
+        Array.prototype.forEach.call(vThumbs.children, function (b, k) {
+          var on = k === i;
+          b.classList.toggle('activa', on);
+          if (on) { b.setAttribute('aria-current', 'true'); } else { b.removeAttribute('aria-current'); }
+        });
+        var t = vThumbs.children[i];
+        if (t) {
+          vThumbs.scrollTo({ left: t.offsetLeft - (vThumbs.clientWidth - t.offsetWidth) / 2, behavior: reducir ? 'auto' : 'smooth' });
+        }
+        // Precarga la anterior y la siguiente para que el cambio sea inmediato
+        [1, -1].forEach(function (d) { new Image().src = fotos[(i + d + n) % n].full; });
+      });
+    }
+
+    // Presentación automática (pausa sola al cerrar o al elegir otra foto a mano)
+    function presentacion(on) {
+      window.clearInterval(timer);
+      timer = null;
+      if (on) { timer = window.setInterval(function () { ir(actual + 1, 1); }, 3800); }
+      vPlay.querySelector('i').className = 'bi ' + (on ? 'bi-pause-fill' : 'bi-play-fill');
+      vPlay.setAttribute('aria-label', on ? 'Pausar presentación' : 'Iniciar presentación');
+      vPlay.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    function manual(i, dir) {
+      ir(i, dir);
+      if (timer) { presentacion(true); } // reinicia la cuenta
+    }
+
+    function abrir(album, boton) {
+      fotos = leerAlbum(album);
+      if (!fotos.length) { return; }
+      ultimoBoton = boton;
+      vTitulo.textContent = album.getAttribute('data-titulo') || '';
+      vSub.textContent = album.getAttribute('data-sub') || '';
+      vThumbs.textContent = '';
+      fotos.forEach(function (f, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'visor-thumb';
+        b.style.setProperty('--i', i);
+        b.setAttribute('aria-label', 'Ver foto ' + (i + 1) + ' de ' + fotos.length);
+        var im = document.createElement('img');
+        im.src = f.thumb;
+        im.alt = '';
+        im.decoding = 'async';
+        b.appendChild(im);
+        b.addEventListener('click', function () { manual(i, i > actual ? 1 : -1); });
+        vThumbs.appendChild(b);
+      });
+      vImg.removeAttribute('src');
+      vThumbs.scrollLeft = 0;
+      if (!visor.open) { visor.showModal(); }
+      document.body.classList.add('visor-open');
+      ir(0, 1, true);
+    }
+
+    albumes.forEach(function (album) {
+      var boton = album.querySelector('.album-open');
+      if (boton) { boton.addEventListener('click', function () { abrir(album, boton); }); }
+    });
+
+    document.getElementById('visorPrev').addEventListener('click', function () { manual(actual - 1, -1); });
+    document.getElementById('visorNext').addEventListener('click', function () { manual(actual + 1, 1); });
+    document.getElementById('visorClose').addEventListener('click', function () { visor.close(); });
+    vPlay.addEventListener('click', function () { presentacion(!timer); });
+
+    // Teclado: flechas, inicio y fin (Esc cierra por defecto en <dialog>)
+    visor.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); manual(actual + 1, 1); }
+      else if (ev.key === 'ArrowLeft') { ev.preventDefault(); manual(actual - 1, -1); }
+      else if (ev.key === 'Home') { ev.preventDefault(); manual(0, -1); }
+      else if (ev.key === 'End') { ev.preventDefault(); manual(fotos.length - 1, 1); }
+    });
+
+    // Deslizar con el dedo o arrastrar con el ratón
+    var x0 = null;
+    vStage.addEventListener('pointerdown', function (ev) {
+      if (ev.target.closest('.visor-nav')) { return; }
+      x0 = ev.clientX;
+    });
+    vStage.addEventListener('pointerup', function (ev) {
+      if (x0 === null) { return; }
+      var dx = ev.clientX - x0;
+      x0 = null;
+      if (Math.abs(dx) > 50) { manual(actual + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); }
+    });
+    vStage.addEventListener('pointercancel', function () { x0 = null; });
+
+    // Al cerrar: detiene la presentación y devuelve el foco a la portada
+    visor.addEventListener('close', function () {
+      presentacion(false);
+      pedido++;
+      document.body.classList.remove('visor-open');
+      vImg.removeAttribute('src');
+      if (ultimoBoton) { ultimoBoton.focus(); }
+    });
+  }
+
 
   /* ---------- 3b. Cierra el menú móvil al elegir una opción ---------- */
   var menu = document.getElementById('menu');

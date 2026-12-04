@@ -7,11 +7,56 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <meta name="theme-color" content="#0F1535" />
+
+    <!-- ============ SEO Y METADATOS ============ -->
+    <title>Radio Pastor 102.1 FM | Radio Cristiana en Vivo – El Salvador</title>
     <meta
       name="description"
-      content="Radio Pastor 102.1 FM: música, palabra y esperanza en vivo las 24 horas."
+      content="Escucha Radio Pastor 102.1 FM en vivo, las 24 horas: música cristiana, palabra de Dios, reflexiones y programas de fe y esperanza desde Santa Ana, El Salvador."
     />
-    <title>Radio Pastor 102.1 FM | En vivo</title>
+    <meta
+      name="keywords"
+      content="Radio Pastor, Radio Pastor 102.1 FM, 102.1 FM, radio cristiana, radio cristiana en vivo, radio cristiana El Salvador, música cristiana, radio evangélica, radio en vivo El Salvador, Santa Ana, La Voz del Amado"
+    />
+    <meta name="author" content="Radio Pastor 102.1 FM" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <!-- REEMPLAZAR: cambia TU-DOMINIO.com por tu dominio real (aquí, en robots.txt y en sitemap.xml) -->
+    <link rel="canonical" href="https://TU-DOMINIO.com/" />
+    <link rel="alternate" hreflang="es-SV" href="https://TU-DOMINIO.com/" />
+    <link rel="alternate" hreflang="x-default" href="https://TU-DOMINIO.com/" />
+    <meta name="geo.region" content="SV-SA" />
+    <meta name="geo.placename" content="Santa Ana, El Salvador" />
+    <meta name="application-name" content="Radio Pastor 102.1 FM" />
+    <meta name="apple-mobile-web-app-title" content="Radio Pastor" />
+
+    <!-- Open Graph (Facebook, WhatsApp, LinkedIn): vista previa al compartir el enlace -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Radio Pastor 102.1 FM" />
+    <meta property="og:locale" content="es_SV" />
+    <meta
+      property="og:title"
+      content="Radio Pastor 102.1 FM | Radio Cristiana en Vivo"
+    />
+    <meta
+      property="og:description"
+      content="Música cristiana, palabra de Dios y programas de fe y esperanza en vivo, las 24 horas, desde El Salvador."
+    />
+    <meta property="og:url" content="https://TU-DOMINIO.com/" />
+    <meta
+      property="og:image"
+      content="https://TU-DOMINIO.com/img/og-radio-pastor.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Logo de Radio Pastor 102.1 FM, La Voz del Amado"
+    />
+
+    <!-- Íconos y app instalable -->
     <link rel="icon" type="image/png" href="img/favicon.png" />
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
 
@@ -20,13 +65,14 @@
   LISTA DE ELEMENTOS A REEMPLAZAR (busca "REEMPLAZAR:" en el código)
   ============================================================
   1. LOGO ........... archivo img/logo.png (logo real, transparente y en versión clara para fondos azules; img/logo-color.png es la versión con colores originales)
-  2. FOTOS .......... fundador, locutores (4) y galería (6): enlaces Picsum
+  2. FOTOS .......... fundadores (2), locutores (4) y álbumes (carpeta img/albums; cada foto es un <li> dentro de su álbum)
   3. URL DEL STREAM . ya configurada en data-stream del <audio id="audio"> (cámbiala solo si el servidor cambia)
   4. TELÉFONOS ...... sección Contacto (enlaces tel:)  y WhatsApp
   5. CORREO ......... sección Contacto
   6. CUENTAS BANCARIAS sección Contacto (datos de ejemplo)
   7. REDES SOCIALES . enlaces en Contacto y pie de página (href="#")
-  8. TEXTOS .......... historia, nombre del fundador, programas y horarios
+  8. TEXTOS .......... historia, nombres de los fundadores, programas y horarios
+  9. DOMINIO ........ busca TU-DOMINIO.com en index.html, robots.txt y sitemap.xml y cámbialo por tu dominio real
   ============================================================
   -->
 
@@ -46,7 +92,17 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap"
       rel="stylesheet"
     />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://radio.elsalvadordigital.net" />
     <link href="css/styles.css" rel="stylesheet" />
+    <!-- Sin JavaScript, las fotos de cada álbum se muestran como enlaces -->
+    <noscript
+      ><style>
+        .album-list {
+          display: grid !important;
+        }
+      </style></noscript
+    >
   </head>
   <body>
     <a class="skip-link" href="#main">Saltar al contenido</a>
@@ -119,13 +175,16 @@
                 <i class="bi bi-broadcast" aria-hidden="true"></i> Palabra,
                 música y esperanza
               </p>
-              <h1
-                id="hero-titulo"
-                class="hero-freq hero-in"
-                style="--d: 0.12s"
-                aria-label="Radio Pastor 102.1 FM"
-              >
-                <span>102.1</span><small>FM</small>
+              <h1 id="hero-titulo" class="hero-logo hero-in" style="--d: 0.12s">
+                <!-- LOGO: solo la imagen (img/logo.png). Sin fondo ni recuadro; reemplaza el archivo para cambiarla -->
+                <img
+                  src="img/logo.png"
+                  width="760"
+                  height="420"
+                  fetchpriority="high"
+                  decoding="async"
+                  alt="Radio Pastor 102.1 FM, La Voz del Amado"
+                />
               </h1>
               <!-- Dial de sintonía: la aguja vibra solo cuando la radio está sonando -->
               <div class="dial hero-in" style="--d: 0.24s" aria-hidden="true">
@@ -154,7 +213,7 @@
                   preload="none"
                   playsinline
                   webkit-playsinline
-                  data-stream="https://radio.elsalvadordigital.net/proxy/otonielelsalvador1/;"
+                  data-stream="https://radio.elsalvadordigital.net/proxy/radiopa5/;stream/1"
                 ></audio>
 
                 <button
@@ -252,25 +311,55 @@
       >
         <div class="container">
           <div class="row align-items-center g-5">
-            <div class="col-md-5">
-              <div class="founder-wrap reveal">
+            <div class="col-lg-6">
+              <!-- FUNDADORES: dos fotos (1 persona + 2 personas) = los 3 fundadores -->
+              <div
+                class="founders"
+                role="group"
+                aria-label="Fundadores de Radio Pastor 102.1 FM"
+              >
                 <span class="halo" aria-hidden="true"></span>
-                <figure class="founder">
-                  <!-- REEMPLAZAR: foto del fundador (recomendado 800x1000 px) -->
-                  <img
-                    src="img/fundador.jpg"
-                    width="800"
-                    height="1000"
-                    loading="lazy"
-                    alt="Retrato del fundador de Radio Pastor (foto de ejemplo)"
-                  />
-                  <figcaption>
-                    <strong>Otoniel F.</strong><span>Fundador</span>
-                  </figcaption>
-                </figure>
+
+                <div class="fcard fcard--uno reveal" data-anim="left">
+                  <figure class="fphoto">
+                    <!-- REEMPLAZAR: foto del fundador (img/fundadores-1.jpeg) -->
+                    <img
+                      src="img/fundadores-1.jpeg"
+                      width="1080"
+                      height="1080"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Fundador de Radio Pastor 102.1 FM sonriendo, con saco gris y corbata roja"
+                    />
+                    <figcaption>
+                      <!-- REEMPLAZAR: escribe aquí el nombre del fundador -->
+                      <strong>Nuestro fundador</strong
+                      ><span>Radio Pastor 102.1 FM</span>
+                    </figcaption>
+                  </figure>
+                </div>
+
+                <div class="fcard fcard--dos reveal" data-anim="right">
+                  <figure class="fphoto">
+                    <!-- REEMPLAZAR: foto de los otros dos fundadores (img/fundadores-2.jpeg) -->
+                    <img
+                      src="img/fundadores-2.jpeg"
+                      width="960"
+                      height="540"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Dos de los fundadores de Radio Pastor 102.1 FM posando juntos"
+                    />
+                    <figcaption>
+                      <!-- REEMPLAZAR: escribe aquí los nombres -->
+                      <strong>Nuestros fundadores</strong
+                      ><span>Un mismo propósito: llevar esperanza</span>
+                    </figcaption>
+                  </figure>
+                </div>
               </div>
             </div>
-            <div class="col-md-7 reveal" data-anim="right">
+            <div class="col-lg-6 reveal" data-anim="right">
               <h2 id="historia-titulo" class="display-title">
                 Una señal pequeña que llegó lejos
               </h2>
@@ -328,7 +417,7 @@
                   width="500"
                   height="600"
                   loading="lazy"
-                  alt="Foto de ejemplo de Lisseth Meléndez"
+                  alt="Lisseth Meléndez, voz de Radio Pastor 102.1 FM"
                 />
                 <div class="loc-body">
                   <h3>Lisseth Meléndez</h3>
@@ -348,7 +437,7 @@
                   width="500"
                   height="600"
                   loading="lazy"
-                  alt="Foto de ejemplo de Josué Medina"
+                  alt="Josué Medina, voz de Radio Pastor 102.1 FM"
                 />
                 <div class="loc-body">
                   <h3>Josué Medina</h3>
@@ -367,7 +456,7 @@
                   width="500"
                   height="600"
                   loading="lazy"
-                  alt="Foto de ejemplo de Lucía Hernández"
+                  alt="Lucía Hernández, voz de Radio Pastor 102.1 FM"
                 />
                 <div class="loc-body">
                   <h3>Lucía Hernández</h3>
@@ -386,7 +475,7 @@
                   width="500"
                   height="600"
                   loading="lazy"
-                  alt="Foto de ejemplo de Samuel Ortiz"
+                  alt="Samuel Ortiz, voz de Radio Pastor 102.1 FM"
                 />
                 <div class="loc-body">
                   <h3>Samuel Ortiz</h3>
@@ -411,98 +500,414 @@
           <h2 id="gal-titulo" class="display-title text-center reveal">
             Detrás del micrófono
           </h2>
-          <div class="gallery">
-            <!-- REEMPLAZAR: cada foto de la galería (el atributo data-full es la versión grande del lightbox) -->
-            <button
-              type="button"
-              class="g-item g-wide reveal"
+          <p class="text-center lead-sm lead-on-dark reveal">
+            Recorre la historia y los equipos de Radio Pastor. Toca un álbum
+            para ver todas sus fotos.
+          </p>
+          <div class="albums">
+            <article
+              class="album reveal"
               data-anim="zoom"
-              data-full="img/galeria-1.jpg"
-              data-caption="Cabina principal"
+              data-titulo="Nuestros equipos"
+              data-sub="Cabina, consolas y torre de transmisión"
             >
-              <img
-                src="img/galeria-1.jpg"
-                width="700"
-                height="450"
-                loading="lazy"
-                alt="Cabina principal de la radio (foto de ejemplo)"
-              /><span>Cabina Principal</span>
-            </button>
-            <button
-              type="button"
-              class="g-item reveal"
+              <button type="button" class="album-open" aria-haspopup="dialog">
+                <span class="album-stack" aria-hidden="true"
+                  ><i></i><i></i
+                ></span>
+                <span class="album-face">
+                  <img
+                    class="album-cover"
+                    src="img/albums/cover-equipos.jpg"
+                    width="760"
+                    height="570"
+                    loading="lazy"
+                    decoding="async"
+                    alt=""
+                  />
+                  <span class="album-shade" aria-hidden="true"></span>
+                  <span class="album-chip"
+                    ><i class="bi bi-images" aria-hidden="true"></i>
+                    <b class="album-num">0</b> fotos</span
+                  >
+                  <span class="album-info">
+                    <small>Equipos y estudio</small>
+                    <strong>Nuestros equipos</strong>
+                    <em
+                      >Ver álbum
+                      <i class="bi bi-arrow-right" aria-hidden="true"></i
+                    ></em>
+                  </span>
+                </span>
+              </button>
+              <!-- REEMPLAZAR / AGREGAR fotos: copia un <li> dentro de esta lista (href = foto grande, src = miniatura) -->
+              <ul
+                class="album-list"
+                aria-label="Fotos del álbum Nuestros equipos"
+              >
+                <li>
+                  <a href="img/galeria-1.jpg" data-caption="Cabina Principal"
+                    ><img
+                      src="img/galeria-1.jpg"
+                      width="740"
+                      height="493"
+                      loading="lazy"
+                      alt="Cabina principal de Radio Pastor 102.1 FM"
+                  /></a>
+                </li>
+                <li>
+                  <a href="img/galeria-2.jpg" data-caption="Transmisor FM"
+                    ><img
+                      src="img/galeria-2.jpg"
+                      width="740"
+                      height="492"
+                      loading="lazy"
+                      alt="Transmisor FM y conexiones de audio"
+                  /></a>
+                </li>
+                <li>
+                  <a
+                    href="img/galeria-3.jpg"
+                    data-caption="Estudio de Grabación"
+                    ><img
+                      src="img/galeria-3.jpg"
+                      width="740"
+                      height="416"
+                      loading="lazy"
+                      alt="Estudio de grabación con consola y monitores"
+                  /></a>
+                </li>
+                <li>
+                  <a href="img/galeria-4.jpg" data-caption="Consola de Mezcla"
+                    ><img
+                      src="img/galeria-4.jpg"
+                      width="740"
+                      height="493"
+                      loading="lazy"
+                      alt="Consola de mezcla de audio"
+                  /></a>
+                </li>
+                <li>
+                  <a href="img/galeria-5.jpg" data-caption="Torre y Antena"
+                    ><img
+                      src="img/galeria-5.jpg"
+                      width="740"
+                      height="509"
+                      loading="lazy"
+                      alt="Torre y antena de transmisión"
+                  /></a>
+                </li>
+                <li>
+                  <a
+                    href="img/galeria-6.jpg"
+                    data-caption="Micrófonos y Audífonos"
+                    ><img
+                      src="img/galeria-6.jpg"
+                      width="740"
+                      height="552"
+                      loading="lazy"
+                      alt="Micrófono y audífonos sobre la consola"
+                  /></a>
+                </li>
+              </ul>
+            </article>
+            <article
+              class="album reveal"
               data-anim="zoom"
-              data-full="img/galeria-2.jpg"
-              data-caption="Transmisor FM"
+              data-titulo="Inicios de la radio"
+              data-sub="2015 · Los primeros pasos"
             >
-              <img
-                src="img/galeria-2.jpg"
-                width="500"
-                height="500"
-                loading="lazy"
-                alt="Transmisor FM (foto de ejemplo)"
-              /><span>Transmisor FM</span>
-            </button>
-            <button
-              type="button"
-              class="g-item reveal"
+              <button type="button" class="album-open" aria-haspopup="dialog">
+                <span class="album-stack" aria-hidden="true"
+                  ><i></i><i></i
+                ></span>
+                <span class="album-face">
+                  <img
+                    class="album-cover"
+                    src="img/albums/cover-inicios-2015.jpg"
+                    width="760"
+                    height="570"
+                    loading="lazy"
+                    decoding="async"
+                    alt=""
+                  />
+                  <span class="album-shade" aria-hidden="true"></span>
+                  <span class="album-chip"
+                    ><i class="bi bi-images" aria-hidden="true"></i>
+                    <b class="album-num">0</b> fotos</span
+                  >
+                  <span class="album-info">
+                    <small>2015</small>
+                    <strong>Inicios de la radio</strong>
+                    <em
+                      >Ver álbum
+                      <i class="bi bi-arrow-right" aria-hidden="true"></i
+                    ></em>
+                  </span>
+                </span>
+              </button>
+              <!-- REEMPLAZAR / AGREGAR fotos: copia un <li> dentro de esta lista (href = foto grande, src = miniatura) -->
+              <ul
+                class="album-list"
+                aria-label="Fotos del álbum Inicios de la radio"
+              >
+                <li>
+                  <a
+                    href="img/albums/inicios-2015/01.jpg"
+                    data-caption="Antena entre los árboles"
+                    ><img
+                      src="img/albums/inicios-2015/01-t.jpg"
+                      width="480"
+                      height="270"
+                      loading="lazy"
+                      alt="Antena de la radio vista entre los árboles"
+                  /></a>
+                </li>
+                <li>
+                  <a
+                    href="img/albums/inicios-2015/02.jpg"
+                    data-caption="Caseta en el terreno"
+                    ><img
+                      src="img/albums/inicios-2015/02-t.jpg"
+                      width="480"
+                      height="270"
+                      loading="lazy"
+                      alt="Caseta de equipos rodeada de vegetación"
+                  /></a>
+                </li>
+                <li>
+                  <a
+                    href="img/albums/inicios-2015/03.jpg"
+                    data-caption="Equipo de transmisión"
+                    ><img
+                      src="img/albums/inicios-2015/03-t.jpg"
+                      width="480"
+                      height="270"
+                      loading="lazy"
+                      alt="Equipo de transmisión dentro de la caseta"
+                  /></a>
+                </li>
+                <li>
+                  <a
+                    href="img/albums/inicios-2015/04.jpg"
+                    data-caption="Terreno de la radio"
+                    ><img
+                      src="img/albums/inicios-2015/04-t.jpg"
+                      width="480"
+                      height="270"
+                      loading="lazy"
+                      alt="Instalaciones de la radio entre los árboles"
+                  /></a>
+                </li>
+                <li>
+                  <a
+                    href="img/albums/inicios-2015/05.jpg"
+                    data-caption="Instalaciones"
+                    ><img
+                      src="img/albums/inicios-2015/05-t.jpg"
+                      width="480"
+                      height="270"
+                      loading="lazy"
+                      alt="Edificio de las instalaciones de la radio"
+                  /></a>
+                </li>
+                <li>
+                  <a
+                    href="img/albums/inicios-2015/06.jpg"
+                    data-caption="Cabina de transmisión"
+                    ><img
+                      src="img/albums/inicios-2015/06-t.jpg"
+                      width="480"
+                      height="270"
+                      loading="lazy"
+                      alt="Locutor en la cabina de transmisión"
+                  /></a>
+                </li>
+              </ul>
+            </article>
+            <article
+              class="album reveal"
               data-anim="zoom"
-              data-full="img/galeria-3.jpg"
-              data-caption="Estudio de grabación"
+              data-titulo="Cambio a FM"
+              data-sub="13 de noviembre de 2020"
             >
-              <img
-                src="img/galeria-3.jpg"
-                width="500"
-                height="500"
-                loading="lazy"
-                alt="Estudio de grabación (foto de ejemplo)"
-              /><span>Estudio de Grabación</span>
-            </button>
-            <button
-              type="button"
-              class="g-item reveal"
-              data-anim="zoom"
-              data-full="img/galeria-4.jpg"
-              data-caption="Consola de mezcla"
-            >
-              <img
-                src="img/galeria-4.jpg"
-                width="500"
-                height="500"
-                loading="lazy"
-                alt="Consola de mezcla (foto de ejemplo)"
-              /><span>Consola de Mezcla</span>
-            </button>
-            <button
-              type="button"
-              class="g-item reveal"
-              data-anim="zoom"
-              data-full="img/galeria-5.jpg"
-              data-caption="Torre y antena"
-            >
-              <img
-                src="img/galeria-5.jpg"
-                width="500"
-                height="500"
-                loading="lazy"
-                alt="Torre y antena (foto de ejemplo)"
-              /><span>Torre y Antena</span>
-            </button>
-            <button
-              type="button"
-              class="g-item g-wide reveal"
-              data-anim="zoom"
-              data-full="img/galeria-6.jpg"
-              data-caption="Micrófonos y audífonos"
-            >
-              <img
-                src="img/galeria-6.jpg"
-                width="700"
-                height="450"
-                loading="lazy"
-                alt="Micrófonos y audífonos (foto de ejemplo)"
-              /><span>Micrófonos y Audífonos</span>
-            </button>
+              <button type="button" class="album-open" aria-haspopup="dialog">
+                <span class="album-stack" aria-hidden="true"
+                  ><i></i><i></i
+                ></span>
+                <span class="album-face">
+                  <img
+                    class="album-cover"
+                    src="img/albums/cover-cambio-fm-2020.jpg"
+                    width="760"
+                    height="570"
+                    loading="lazy"
+                    decoding="async"
+                    alt=""
+                  />
+                  <span class="album-shade" aria-hidden="true"></span>
+                  <span class="album-chip"
+                    ><i class="bi bi-images" aria-hidden="true"></i>
+                    <b class="album-num">0</b> fotos</span
+                  >
+                  <span class="album-info">
+                    <small>13 · 11 · 2020</small>
+                    <strong>Cambio a FM</strong>
+                    <em
+                      >Ver álbum
+                      <i class="bi bi-arrow-right" aria-hidden="true"></i
+                    ></em>
+                  </span>
+                </span>
+              </button>
+              <!-- REEMPLAZAR / AGREGAR fotos: copia un <li> dentro de esta lista (href = foto grande, src = miniatura) -->
+              <ul class="album-list" aria-label="Fotos del álbum Cambio a FM">
+                <li>
+                  <a
+                    href="img/albums/cambio-fm-2020/01.jpg"
+                    data-caption="Preparando el traslado del equipo"
+                    ><img
+                      src="img/albums/cambio-fm-2020/01-t.jpg"
+                      width="360"
+                      height="480"
+                      loading="lazy"
+                      alt="Equipo de transmisión cargado en una camioneta"
+                  /></a>
+                </li>
+                <li>
+                  <a
+                    href="img/albums/cambio-fm-2020/02.jpg"
+                    data-caption="Descargando el transmisor"
+                    ><img
+                      src="img/albums/cambio-fm-2020/02-t.jpg"
+                      width="360"
+                      height="480"
+                      loading="lazy"
+                      alt="Descarga del transmisor de la camioneta"
+                  /></a>
+                </li>
+                <li>
+                  <a
+                    href="img/albums/cambio-fm-2020/03.jpg"
+                    data-caption="Moviendo el equipo"
+                    ><img
+                      src="img/albums/cambio-fm-2020/03-t.jpg"
+                      width="360"
+                      height="480"
+                      loading="lazy"
+                      alt="Moviendo el equipo de transmisión"
+                  /></a>
+                </li>
+                <li>
+                  <a
+                    href="img/albums/cambio-fm-2020/04.jpg"
+                    data-caption="Cargando el transmisor"
+                    ><img
+                      src="img/albums/cambio-fm-2020/04-t.jpg"
+                      width="360"
+                      height="480"
+                      loading="lazy"
+                      alt="Cargando el transmisor entre varias personas"
+                  /></a>
+                </li>
+                <li>
+                  <a
+                    href="img/albums/cambio-fm-2020/05.jpg"
+                    data-caption="Equipo de transmisión en camino"
+                    ><img
+                      src="img/albums/cambio-fm-2020/05-t.jpg"
+                      width="360"
+                      height="480"
+                      loading="lazy"
+                      alt="Equipo de transmisión en el camino hacia la torre"
+                  /></a>
+                </li>
+                <li>
+                  <a
+                    href="img/albums/cambio-fm-2020/06.jpg"
+                    data-caption="Llevando el equipo a pie"
+                    ><img
+                      src="img/albums/cambio-fm-2020/06-t.jpg"
+                      width="360"
+                      height="480"
+                      loading="lazy"
+                      alt="Llevando el equipo a pie por el sendero"
+                  /></a>
+                </li>
+                <li>
+                  <a
+                    href="img/albums/cambio-fm-2020/07.jpg"
+                    data-caption="Subiendo por el sendero"
+                    ><img
+                      src="img/albums/cambio-fm-2020/07-t.jpg"
+                      width="360"
+                      height="480"
+                      loading="lazy"
+                      alt="Sendero hacia la montaña con una persona cargando equipo"
+                  /></a>
+                </li>
+                <li>
+                  <a
+                    href="img/albums/cambio-fm-2020/08.jpg"
+                    data-caption="Un alto en el camino"
+                    ><img
+                      src="img/albums/cambio-fm-2020/08-t.jpg"
+                      width="360"
+                      height="480"
+                      loading="lazy"
+                      alt="Integrante del equipo descansando en la ladera"
+                  /></a>
+                </li>
+                <li>
+                  <a
+                    href="img/albums/cambio-fm-2020/09.jpg"
+                    data-caption="Torre de transmisión"
+                    ><img
+                      src="img/albums/cambio-fm-2020/09-t.jpg"
+                      width="360"
+                      height="480"
+                      loading="lazy"
+                      alt="Torre de transmisión contra el cielo azul"
+                  /></a>
+                </li>
+                <li>
+                  <a
+                    href="img/albums/cambio-fm-2020/10.jpg"
+                    data-caption="En la cima de la montaña"
+                    ><img
+                      src="img/albums/cambio-fm-2020/10-t.jpg"
+                      width="360"
+                      height="480"
+                      loading="lazy"
+                      alt="Integrante del equipo en la cima junto a un poste con vista al valle"
+                  /></a>
+                </li>
+                <li>
+                  <a
+                    href="img/albums/cambio-fm-2020/11.jpg"
+                    data-caption="Torre y antenas"
+                    ><img
+                      src="img/albums/cambio-fm-2020/11-t.jpg"
+                      width="360"
+                      height="480"
+                      loading="lazy"
+                      alt="Torre y antenas de la radio entre la vegetación"
+                  /></a>
+                </li>
+                <li>
+                  <a
+                    href="img/albums/cambio-fm-2020/12.jpg"
+                    data-caption="Transmisor FM"
+                    ><img
+                      src="img/albums/cambio-fm-2020/12-t.jpg"
+                      width="270"
+                      height="480"
+                      loading="lazy"
+                      alt="Transmisor FM instalado en el cuarto de equipos"
+                  /></a>
+                </li>
+              </ul>
+            </article>
           </div>
         </div>
       </section>
@@ -653,33 +1058,56 @@
       </div>
     </footer>
 
-    <!-- Aviso discreto: solo aparece si el navegador exige un primer toque para activar el sonido -->
-    <div class="sound-hint" id="hintSonido" role="status" hidden>
-      <i class="bi bi-volume-up-fill" aria-hidden="true"></i> Toca la pantalla
-      para activar el sonido
-    </div>
-
-    <!-- Lightbox (modal de Bootstrap) -->
-    <div
-      class="modal fade"
-      id="lightbox"
-      tabindex="-1"
-      aria-label="Imagen ampliada"
-      aria-hidden="true"
-    >
-      <div class="modal-dialog modal-dialog-centered modal-xl">
-        <div class="modal-content bg-transparent border-0">
-          <button
-            type="button"
-            class="btn-close btn-close-white ms-auto mb-2"
-            data-bs-dismiss="modal"
-            aria-label="Cerrar imagen"
-          ></button>
-          <img id="lbImg" class="img-fluid rounded-3" src="" alt="" />
-          <p id="lbCap" class="text-white text-center mt-2 mb-0"></p>
+    <!-- Visor de álbumes (slider): <dialog> nativo, accesible y sin dependencias -->
+    <dialog id="visor" class="visor" aria-labelledby="visorTitulo">
+      <div class="visor-bar">
+        <div>
+          <h3 id="visorTitulo"></h3>
+          <p id="visorSub"></p>
         </div>
+        <span class="visor-count" id="visorCount" aria-live="polite"></span>
+        <button
+          type="button"
+          class="visor-btn"
+          id="visorPlay"
+          aria-label="Iniciar presentación"
+          aria-pressed="false"
+        >
+          <i class="bi bi-play-fill" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          class="visor-btn"
+          id="visorClose"
+          aria-label="Cerrar álbum"
+        >
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
       </div>
-    </div>
+      <div class="visor-stage" id="visorStage">
+        <button
+          type="button"
+          class="visor-btn visor-nav prev"
+          id="visorPrev"
+          aria-label="Foto anterior"
+        >
+          <i class="bi bi-chevron-left" aria-hidden="true"></i>
+        </button>
+        <figure class="visor-fig">
+          <img id="visorImg" alt="" />
+          <figcaption id="visorCap"></figcaption>
+        </figure>
+        <button
+          type="button"
+          class="visor-btn visor-nav next"
+          id="visorNext"
+          aria-label="Foto siguiente"
+        >
+          <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="visor-thumbs" id="visorThumbs"></div>
+    </dialog>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/main.js"></script>
