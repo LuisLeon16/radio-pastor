@@ -40,7 +40,7 @@
 
     function setSource() {
       if (!audio.getAttribute('src')) {
-        audio.src = audio.dataset.stream || 'stream.php';
+        audio.src = audio.dataset.stream || 'https://radio.elsalvadordigital.net/proxy/oto/stream';
       }
     }
 
