@@ -66,7 +66,7 @@
   ============================================================
   1. LOGO ........... archivo img/logo.png (logo real, transparente y en versión clara para fondos azules; img/logo-color.png es la versión con colores originales)
   2. FOTOS .......... fundadores (2), locutores (4) y álbumes (carpeta img/albums; cada foto es un <li> dentro de su álbum)
-  3. URL DEL STREAM . ya configurada en data-stream del <audio id="audio"> (cámbiala solo si el servidor cambia)
+  3. URL DEL STREAM . se cambia dentro de stream.php (el <audio id="audio"> apunta a stream.php)
   4. TELÉFONOS ...... sección Contacto (enlaces tel:)  y WhatsApp
   5. CORREO ......... sección Contacto
   6. CUENTAS BANCARIAS sección Contacto (datos de ejemplo)
@@ -93,7 +93,6 @@
       rel="stylesheet"
     />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="preconnect" href="https://radio.elsalvadordigital.net" />
     <link href="css/styles.css" rel="stylesheet" />
     <!-- Sin JavaScript, las fotos de cada álbum se muestran como enlaces -->
     <noscript
@@ -207,13 +206,13 @@
                 role="region"
                 aria-label="Reproductor de Radio Pastor 102.1 FM"
               >
-                <!-- URL del stream de la radio (cámbiala en data-stream si el servidor cambia) -->
+                <!-- El audio pasa por stream.php (proxy); la URL real del stream se cambia dentro de stream.php -->
                 <audio
                   id="audio"
                   preload="none"
                   playsinline
                   webkit-playsinline
-                  data-stream="http://radio.elsalvadordigital.net:8002/stream"
+                  data-stream="https://radio.elsalvadordigital.net/proxy/oto/stream"
                 ></audio>
 
                 <button
@@ -236,9 +235,7 @@
                     id="status"
                     role="status"
                     aria-live="polite"
-                  >
-                    Toca play para sintonizar
-                  </p>
+                  ></p>
                 </div>
 
                 <!-- Ecualizador animado (decorativo) -->

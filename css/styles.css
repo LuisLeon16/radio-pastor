@@ -314,6 +314,7 @@ a {
 .player-status {
   color: #c9cceb;
   font-size: 0.95rem;
+  min-height: 1.4em; /* evita saltos cuando el texto aparece/desaparece */
 }
 .live-badge {
   display: inline-flex;

@@ -25,15 +25,7 @@
     var platform = navigator.platform || '';
     var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
       (platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    var isMac = /Macintosh|Mac OS X/i.test(ua) || /^Mac/i.test(platform);
-    var isSafari = /Safari/i.test(ua) &&
-      !/Chrome|CriOS|FxiOS|EdgiOS|OPR|DuckDuckGo/i.test(ua);
-    var isApple = isIOS || isMac || isSafari;
-    var isAndroid = /Android/i.test(ua);
     var userPaused = false;
-    var retryTimer = null;
-    var retryCount = 0;
-    var maxRetries = 2;
 
     function setEstado(message, playing) {
       status.textContent = message;
@@ -48,25 +40,23 @@
 
     function setSource() {
       if (!audio.getAttribute('src')) {
-        audio.src = audio.dataset.stream || 'stream.php?station=main';
+        audio.src = audio.dataset.stream || 'stream.php';
       }
     }
 
+    // La radio SOLO se inicia cuando el oyente toca el botón de play (sin autoplay).
     function playFromUserGesture() {
       userPaused = false;
-      window.clearTimeout(retryTimer);
       setSource();
       setEstado('Conectando con la emisora…', false);
 
       // Se invoca directamente desde el clic/toque para conservar la activación del usuario en iOS.
       var promise = audio.play();
       if (promise && typeof promise.then === 'function') {
-        promise.then(function () {
-          retryCount = 0;
-        }).catch(function (error) {
+        promise.catch(function (error) {
           setEstado(
             error && error.name === 'NotAllowedError'
-              ? 'Safari requiere que pulses reproducir para escuchar la radio.'
+              ? ''
               : 'No se pudo iniciar la señal. Comprueba tu conexión e inténtalo otra vez.',
             false
           );
@@ -76,45 +66,11 @@
 
     function stopPlayback() {
       userPaused = true;
-      window.clearTimeout(retryTimer);
       audio.pause();
+      // Se suelta la conexión para que, al volver a dar play, se sintonice el directo (no lo atrasado).
       audio.removeAttribute('src');
       audio.load();
-      setEstado('Radio pausada. Pulsa reproducir para volver al directo.', false);
-    }
-
-    function retryNonApple() {
-      if (isApple || userPaused || retryCount >= maxRetries) return;
-      window.clearTimeout(retryTimer);
-      retryTimer = window.setTimeout(function () {
-        if (userPaused || isApple) return;
-        retryCount += 1;
-        audio.removeAttribute('src');
-        audio.load();
-        setSource();
-        var p = audio.play();
-        if (p && p.catch) {
-          p.catch(function () {
-            setEstado('La señal no está disponible. Pulsa reproducir para reintentar.', false);
-          });
-        }
-      }, 2500);
-    }
-
-    // En iPhone/iPad/Mac Safari no se intenta autoplay. Android sí lo intenta.
-    if (isAndroid) {
-      setSource();
-      setEstado('Conectando con la radio…', false);
-      var autoPlayPromise = audio.play();
-      if (autoPlayPromise && autoPlayPromise.catch) {
-        autoPlayPromise.catch(function () {
-          setEstado('Pulsa reproducir para escuchar la radio.', false);
-        });
-      }
-    } else if (isApple) {
-      setEstado('Listo para reproducir. Pulsa el botón para escuchar en vivo.', false);
-    } else {
-      setEstado('Pulsa reproducir para escuchar en vivo.', false);
+      setEstado('', false);
     }
 
     btnPlay.addEventListener('click', function () {
@@ -123,38 +79,20 @@
     });
 
     audio.addEventListener('playing', function () {
-      retryCount = 0;
       setEstado('Transmitiendo en vivo', true);
-    });
-
-    audio.addEventListener('play', function () {
-      if (status.textContent.indexOf('Conectando') === -1) {
-        setEstado('Conectando con la emisora…', false);
-      }
-    });
-
-    audio.addEventListener('pause', function () {
-      if (userPaused) setEstado('Radio pausada.', false);
-    });
-
-    audio.addEventListener('stalled', function () {
-      setEstado(
-        isApple
-          ? 'La señal se está demorando. Si no vuelve, pulsa reproducir.'
-          : 'Señal interrumpida. Intentando recuperar la conexión…',
-        false
-      );
-      retryNonApple();
-    });
-
-    audio.addEventListener('error', function () {
-      window.clearTimeout(retryTimer);
-      setEstado('No se pudo cargar la señal. Comprueba la conexión y vuelve a intentarlo.', false);
-      retryNonApple();
     });
 
     audio.addEventListener('waiting', function () {
       if (!userPaused) status.textContent = 'Cargando señal…';
+    });
+
+    audio.addEventListener('stalled', function () {
+      if (!userPaused) status.textContent = 'La señal se está demorando…';
+    });
+
+    audio.addEventListener('error', function () {
+      if (userPaused || !audio.getAttribute('src')) return;
+      setEstado('No se pudo cargar la señal. Pulsa reproducir para reintentar.', false);
     });
 
     // iOS administra el volumen del elemento multimedia desde el sistema.
